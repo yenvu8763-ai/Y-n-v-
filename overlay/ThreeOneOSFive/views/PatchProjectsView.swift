@@ -89,103 +89,122 @@ struct PatchProjectsView: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 0) {
-                HStack(spacing: 18) {
-                    Text("")
-                        .frame(width: 1)
+            ZStack {
+                NeonBackdrop()
 
-                    Spacer(minLength: 8)
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 18) {
+                        HStack(alignment: .center, spacing: 14) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Yên Vũ")
+                                    .font(.system(size: 32, weight: .bold, design: .rounded))
+                                    .foregroundStyle(
+                                        LinearGradient(
+                                            colors: [AppTheme.neonPink, .white, AppTheme.neonBlue],
+                                            startPoint: .leading,
+                                            endPoint: .trailing
+                                        )
+                                    )
+                                Text("BỘ SƯU TẬP PATCH")
+                                    .font(.caption.weight(.bold))
+                                    .tracking(1.4)
+                                    .foregroundStyle(.white.opacity(0.58))
+                            }
 
-                    Menu {
-                        Button {
-                            showCreate = true
-                        } label: {
-                            Label("Tạo patch", systemImage: "doc.badge.plus")
-                        }
-                        Button {
-                            showImporter = true
-                        } label: {
-                            Label("Nhập gói", systemImage: "square.and.arrow.down")
-                        }
-                    } label: {
-                        Image(systemName: "plus")
-                            .font(.system(size: 25, weight: .medium))
-                            .foregroundStyle(AppTheme.accent)
-                            .frame(width: 44, height: 44)
-                    }
-                    .disabled(store.isBusy || isImportingWallpapers)
-                    .accessibilityLabel(language.text("patch.add"))
+                            Spacer(minLength: 8)
 
-                }
-                .padding(.horizontal, AppTheme.pageInset)
-                .padding(.top, 12)
-                .padding(.bottom, 4)
-
-                AppSearchField(
-                    text: $searchText,
-                    prompt: "Tìm patch",
-                    clearLabel: language.text("common.clear")
-                )
-                Divider()
-                List {
-                    if !hasLocalContent && (store.isBusy || isImportingWallpapers) {
-                        loadingState
-                            .listRowSeparator(.hidden)
-                    } else if !hasLocalContent {
-                        emptyState
-                            .listRowSeparator(.hidden)
-                    } else if !hasSearchResults && !store.isBusy {
-                        searchEmptyState
-                            .listRowSeparator(.hidden)
-                    } else {
-                        if !filteredItems.isEmpty {
-                            Section("Patch") {
-                                ForEach(filteredItems) { item in
-                                    itemRow(item)
+                            Menu {
+                                Button {
+                                    showCreate = true
+                                } label: {
+                                    Label("Tạo patch", systemImage: "doc.badge.plus")
                                 }
-                                .onDelete { offsets in
-                                    offsets.map { filteredItems[$0] }.forEach(store.delete)
+                                Button {
+                                    showImporter = true
+                                } label: {
+                                    Label("Nhập gói", systemImage: "square.and.arrow.down")
+                                }
+                            } label: {
+                                Image(systemName: "plus")
+                                    .font(.system(size: 22, weight: .semibold))
+                                    .foregroundStyle(AppTheme.neonBlue)
+                                    .frame(width: 48, height: 48)
+                                    .background(
+                                        Color.white.opacity(0.08),
+                                        in: RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                    )
+                                    .overlay {
+                                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                            .stroke(AppTheme.neonBlue.opacity(0.55), lineWidth: 1)
+                                    }
+                            }
+                            .disabled(store.isBusy || isImportingWallpapers)
+                            .accessibilityLabel(language.text("patch.add"))
+                        }
+
+                        NeonSearchField(
+                            text: $searchText,
+                            prompt: "Tìm patch",
+                            clearLabel: language.text("common.clear")
+                        )
+
+                        if !hasLocalContent && (store.isBusy || isImportingWallpapers) {
+                            loadingState
+                        } else if !hasLocalContent {
+                            emptyState
+                        } else if !hasSearchResults && !store.isBusy {
+                            searchEmptyState
+                        } else {
+                            if !filteredItems.isEmpty {
+                                neonSectionTitle("Patch")
+                                NeonListCard {
+                                    VStack(spacing: 0) {
+                                        ForEach(Array(filteredItems.enumerated()), id: \.element.id) { index, item in
+                                            itemRow(item)
+                                                .padding(.horizontal, 14)
+                                                .padding(.vertical, 8)
+                                            if index < filteredItems.count - 1 {
+                                                Divider()
+                                                    .overlay(Color.white.opacity(0.12))
+                                                    .padding(.leading, 78)
+                                            }
+                                        }
+                                    }
                                 }
                             }
-                        }
-                        if !filteredWallpaperPackages.isEmpty {
-                            Section(language.text("tab.wallpapers")) {
-                                ForEach(filteredWallpaperPackages) { package in
-                                    NavigationLink {
-                                        InstalledWallpaperPackageDetailView(
-                                            package: package,
-                                            onApplied: reloadWallpaperPackages
-                                        )
-                                    } label: {
-                                        wallpaperRow(package)
-                                    }
-                                    .swipeActions(
-                                        edge: .trailing,
-                                        allowsFullSwipe: false
-                                    ) {
-                                        Button(role: .destructive) {
-                                            wallpaperPendingDeletion = package
-                                        } label: {
-                                            Label(
-                                                language.text("common.delete"),
-                                                systemImage: "trash"
-                                            )
+
+                            if !filteredWallpaperPackages.isEmpty {
+                                neonSectionTitle(language.text("tab.wallpapers"))
+                                NeonListCard {
+                                    VStack(spacing: 0) {
+                                        ForEach(Array(filteredWallpaperPackages.enumerated()), id: \.element.id) { index, package in
+                                            NavigationLink {
+                                                InstalledWallpaperPackageDetailView(
+                                                    package: package,
+                                                    onApplied: reloadWallpaperPackages
+                                                )
+                                            } label: {
+                                                wallpaperRow(package)
+                                            }
+                                            .padding(.horizontal, 14)
+                                            .padding(.vertical, 8)
+                                            if index < filteredWallpaperPackages.count - 1 {
+                                                Divider()
+                                                    .overlay(Color.white.opacity(0.12))
+                                                    .padding(.leading, 78)
+                                            }
                                         }
                                     }
                                 }
                             }
                         }
                     }
-                    if cleanerEnabled {
-                        Section("TÍNH NĂNG") {
-                            cleanerRow
-                        }
-                    }
+                    .padding(.horizontal, AppTheme.pageInset)
+                    .padding(.top, 12)
+                    .padding(.bottom, 110)
                 }
-                .listStyle(.insetGrouped)
+                .scrollIndicators(.hidden)
             }
-            .scrollContentBackground(.hidden)
-            .background(NeonBackdrop())
             .sheet(isPresented: $showImporter) {
                 FileDocumentPicker(
                     allowedContentTypes: PatchPackagePickerPolicy.allowedContentTypes,
@@ -295,6 +314,14 @@ struct PatchProjectsView: View {
         guard let request = draftCoordinator.importRequest else { return }
         draftCoordinator.clearImport()
         store.importPackage(from: request.source)
+    }
+
+    private func neonSectionTitle(_ title: String) -> some View {
+        Text(title.uppercased())
+            .font(.caption.weight(.bold))
+            .tracking(1.3)
+            .foregroundStyle(.white.opacity(0.68))
+            .padding(.leading, 4)
     }
 
     private func wallpaperRow(_ package: WallpaperStagedPackage) -> some View {
@@ -487,35 +514,43 @@ private struct PatchProjectRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            AppRowIcon(systemName: item.isLocked ? "lock.doc.fill" : "shippingbox.fill")
+            AppRowIcon(
+                systemName: item.isLocked ? "lock.doc.fill" : "shippingbox.fill",
+                tint: AppTheme.neonBlue,
+                symbolSize: 22,
+                frameSize: 54
+            )
             VStack(alignment: .leading, spacing: 3) {
                 Text(item.project?.name ?? language.text("patch.locked_project"))
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(.primary)
+                    .font(.body.weight(.bold))
+                    .foregroundStyle(.white)
                     .lineLimit(1)
-                InstalledContentKindBadge(kind: .patch, language: language)
                 if let author = item.project?.author, !author.isEmpty {
                     Text(language.text("patch.by_author", author))
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.white.opacity(0.62))
                 }
                 Text(rowDetail)
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.white.opacity(0.52))
             }
             Spacer()
             if item.summary.isPasswordProtected {
                 Image(systemName: "key.fill")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(AppTheme.neonPink)
                     .accessibilityLabel(language.text("patch.password_protected"))
             }
             if item.project?.isPrivate == true {
                 Image(systemName: "eye.slash.fill")
                     .font(.caption)
-                    .foregroundStyle(AppTheme.accent)
+                    .foregroundStyle(AppTheme.neonBlue)
                     .accessibilityLabel(language.text("patch.private"))
             }
+            Image(systemName: "chevron.right")
+                .font(.caption.weight(.bold))
+                .foregroundStyle(AppTheme.neonBlue.opacity(0.9))
+                .accessibilityHidden(true)
         }
         .padding(.vertical, 4)
     }
@@ -1207,4 +1242,3 @@ private struct PatchActivityView: UIViewControllerRepresentable {
         context: Context
     ) {}
 }
-
