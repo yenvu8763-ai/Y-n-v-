@@ -527,7 +527,7 @@
 "repository.disabled" = "Đã tắt";
 "repository.refreshing" = "Đang làm mới…";
 "repository.package_count" = "%lld gói";
-"repository.search_prompt" = "Tìm gói, tác giả hoặc bundle";
+"repository.search_prompt" = "Tìm patch";
 "repository.search_results" = "%lld kết quả";
 "repository.search_title" = "Tìm gói";
 "repository.search_message" = "Tìm trong mọi nguồn đã bật theo tên gói, tác giả, danh mục hoặc bundle đích.";
@@ -667,4 +667,3 @@
 "settings.developer_mode_footer" = "Chế độ nhà phát triển thêm mục Tệp vào thanh điều hướng chính. Tệp có thể duyệt và chỉnh sửa container ứng dụng.";
 "wallpaper.package_details" = "Chi tiết gói";
 "wallpaper.package_files" = "%lld tệp";
-
