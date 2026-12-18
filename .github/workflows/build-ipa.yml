@@ -1,0 +1,52 @@
+name: Build Yên Vũ IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-ipa:
+    runs-on: macos-14
+    steps:
+      - name: Checkout overlay
+        uses: actions/checkout@v4
+
+      - name: Fetch upstream Xcode project
+        run: git clone --depth 1 https://github.com/YangJiiii/3105.git upstream
+
+      - name: Apply Yên Vũ UI
+        run: |
+          cp -R overlay/ThreeOneOSFive/. upstream/ThreeOneOSFive/
+          cp overlay/ThreeOneOSFive.xcodeproj/project.pbxproj upstream/ThreeOneOSFive.xcodeproj/project.pbxproj
+
+      - name: Build unsigned app
+        working-directory: upstream
+        run: |
+          set -e
+          xcodebuild \
+            -project ThreeOneOSFive.xcodeproj \
+            -scheme 3105 \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath "$GITHUB_WORKSPACE/derived" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+          APP_PATH=$(find "$GITHUB_WORKSPACE/derived/Build/Products/Release-iphoneos" -maxdepth 1 -name "*.app" -print -quit)
+          test -n "$APP_PATH"
+          mkdir -p "$GITHUB_WORKSPACE/package/Payload"
+          cp -R "$APP_PATH" "$GITHUB_WORKSPACE/package/Payload/YenVu.app"
+          cd "$GITHUB_WORKSPACE/package"
+          zip -qry "$GITHUB_WORKSPACE/YenVu-4.0-unsigned.ipa" Payload
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: YenVu-4.0-unsigned
+          path: YenVu-4.0-unsigned.ipa
+          if-no-files-found: error
