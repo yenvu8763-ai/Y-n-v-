@@ -5,12 +5,16 @@ on:
   push:
     branches: [main]
 
+concurrency:
+  group: yenvu-ipa-build
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
 jobs:
   build-ipa:
-    runs-on: macos-15
+    runs-on: macos-14
     steps:
       - name: Checkout overlay
         uses: actions/checkout@v4
