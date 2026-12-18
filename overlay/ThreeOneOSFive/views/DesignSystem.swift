@@ -90,6 +90,42 @@ struct NeonCard<Content: View>: View {
     }
 }
 
+struct NeonListCard<Content: View>: View {
+    private let content: Content
+
+    init(@ViewBuilder content: () -> Content) {
+        self.content = content()
+    }
+
+    var body: some View {
+        content
+            .background(
+                LinearGradient(
+                    colors: [
+                        AppTheme.consoleBackground.opacity(0.96),
+                        AppTheme.neonBlue.opacity(0.14),
+                        AppTheme.neonPurple.opacity(0.12)
+                    ],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                ),
+                in: RoundedRectangle(cornerRadius: 24, style: .continuous)
+            )
+            .overlay {
+                RoundedRectangle(cornerRadius: 24, style: .continuous)
+                    .stroke(
+                        LinearGradient(
+                            colors: [AppTheme.neonBlue.opacity(0.72), AppTheme.neonPurple.opacity(0.62)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 1
+                    )
+            }
+            .shadow(color: AppTheme.neonBlue.opacity(0.13), radius: 18, y: 8)
+    }
+}
+
 struct AppCardBorder: View {
     var body: some View {
         RoundedRectangle(
@@ -165,6 +201,54 @@ struct AppSearchField: View {
     }
 }
 
+struct NeonSearchField: View {
+    @Binding var text: String
+    let prompt: String
+    let clearLabel: String
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "magnifyingglass")
+                .font(.system(size: 17, weight: .medium))
+                .foregroundStyle(AppTheme.neonBlue)
+                .accessibilityHidden(true)
+
+            TextField(prompt, text: $text)
+                .font(.body.weight(.medium))
+                .foregroundStyle(.white)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .submitLabel(.search)
+
+            if !text.isEmpty {
+                Button {
+                    text = ""
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundStyle(.white.opacity(0.55))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(clearLabel)
+            }
+        }
+        .padding(.horizontal, 16)
+        .frame(minHeight: 52)
+        .background(
+            LinearGradient(
+                colors: [AppTheme.neonBlue.opacity(0.18), AppTheme.consoleBackground.opacity(0.86)],
+                startPoint: .leading,
+                endPoint: .trailing
+            ),
+            in: Capsule()
+        )
+        .overlay {
+            Capsule()
+                .stroke(AppTheme.neonBlue.opacity(0.62), lineWidth: 1)
+        }
+        .shadow(color: AppTheme.neonBlue.opacity(0.16), radius: 12, y: 5)
+    }
+}
+
 struct AppLogo: View {
     var size: CGFloat = 44
 
@@ -189,4 +273,3 @@ struct AppLogo: View {
         .accessibilityHidden(true)
     }
 }
-
