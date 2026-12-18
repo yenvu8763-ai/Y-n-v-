@@ -265,7 +265,7 @@ private struct ToolsView: View {
                     .padding(.vertical, 22)
                 }
             }
-            .navigationTitle(language.text("tab.files"))
+            .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .sheet(isPresented: $showCleaner) { CleanerView() }
         }
@@ -357,4 +357,3 @@ private extension AppSection {
         }
     }
 }
-
