@@ -54,7 +54,7 @@ struct AppDataBrowserView: View {
     private func navigationContent(tabID: UUID) -> some View {
         NavigationStack(path: navigationPath(for: tabID)) {
             appList
-            .navigationTitle(language.text("browser.title"))
+            .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
@@ -120,12 +120,6 @@ struct AppDataBrowserView: View {
             if horizontalSizeClass == .regular {
                 FilesTabStrip(session: $tabSession)
             }
-            AppSearchField(
-                text: $searchText,
-                prompt: language.text("browser.search"),
-                clearLabel: language.text("common.clear")
-            )
-            Divider()
             appRows
         }
     }
@@ -438,4 +432,3 @@ struct BrowserAppIcon: View {
         }
     }
 }
-
